@@ -108,7 +108,8 @@ def main() -> None:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = Path(a.out) if a.out else ROOT / "runs" / "eval" / f"{stamp}-{a.model}-{a.split}{'-replay' if a.replay else ''}"
     out.mkdir(parents=True, exist_ok=True)
-    breaker = SpendBreaker(run_cap_eur=a.cap_eur, user_daily_cap_eur=a.cap_eur)
+    cap = float("inf") if a.replay else a.cap_eur      # a replay spends nothing: recorded costs must not stop it
+    breaker = SpendBreaker(run_cap_eur=cap, user_daily_cap_eur=cap)
     asst = Assistant(store=store, model=model, audit=AuditLog(out / "audit.jsonl"), breaker=breaker,
                      settings=Settings(min_score=min_score),
                      prompt_path=Path(a.prompt) if a.prompt else PROMPT_PATH)
