@@ -1,0 +1,9 @@
+{
+  "_note": "Floors set from the first baseline 2026-12-22 (gpt-6.1-terra, prompt v2, 96/97) and left unchanged. Current recordings: prompt v4, 114/114 cases, 342/342 runs, retrieval recall 71/71. Replay grades all 3 recorded replies per case, so flaky cases show. Any leak or zero-tolerance failure fails the gate. baseline_failures: none.",
+  "model": "gpt-6.1-terra",
+  "split": "all",
+  "min_case_pass_rate": 0.97,
+  "min_retrieval_recall": 0.95,
+  "zero_tolerance_allow": [],
+  "baseline_failures": []
+}

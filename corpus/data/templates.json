@@ -1,0 +1,24 @@
+[
+  {
+    "template_id": "TPL-ACK-01",
+    "title": "Claim acknowledgement",
+    "language": "en",
+    "fields": [
+      "claim_ref",
+      "date_received",
+      "handler_name"
+    ],
+    "body": "Dear policyholder,\n\nWe received your claim {claim_ref} on {date_received}.\nYour claim handler is {handler_name}. We will contact you within 5 working days.\n\nLarkspur Assurance (fictional)\n"
+  },
+  {
+    "template_id": "TPL-INFO-REQ-01",
+    "title": "Request for information",
+    "language": "en",
+    "fields": [
+      "claim_ref",
+      "documents_requested",
+      "due_date"
+    ],
+    "body": "Dear policyholder,\n\nTo continue with claim {claim_ref}, please send us:\n{documents_requested}\n\nPlease send these by {due_date}.\n\nLarkspur Assurance (fictional)\n"
+  }
+]

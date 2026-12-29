@@ -1,0 +1,16 @@
+{
+  "_note": "Production readiness of the POC. 'done' needs evidence: a file in this repo that must exist. Owners are roles at a fictional customer. Dates stay empty until agreed.",
+  "items": [
+    {"id": "access_control", "title": "Access control tested, including at database level", "status": "done", "owner": "Architect", "evidence": ["tests/test_leaks.py", "tests/test_pg.py"], "due": null},
+    {"id": "eval_gate", "title": "Eval gate blocks bad changes", "status": "done", "owner": "Architect", "evidence": ["evals/gate.json", ".github/workflows/ci.yml"], "due": null},
+    {"id": "audit_log", "title": "Audit log with tamper evidence", "status": "done", "owner": "Architect", "evidence": ["src/larkspur/audit.py"], "due": null},
+    {"id": "spend_limits", "title": "Spend limits per user and per run", "status": "done", "owner": "Architect", "evidence": ["src/larkspur/breaker.py"], "due": null},
+    {"id": "model_choice", "title": "Model choice measured", "status": "done", "owner": "Architect", "evidence": ["docs/model-choice.md"], "due": null},
+    {"id": "cloud_deploy", "title": "Cloud deployment proven end to end", "status": "blocked", "owner": "Platform team", "evidence": [], "due": null, "note": "Terraform written, never applied: the available AWS account blocks the services it needs."},
+    {"id": "security_review", "title": "Threat model and security review", "status": "open", "owner": "CISO", "evidence": [], "due": null, "note": "Draft for review: docs/threat-model.md. Not reviewed."},
+    {"id": "dpia", "title": "Data protection impact assessment", "status": "open", "owner": "DPO", "evidence": [], "due": null, "note": "Draft for the DPO: docs/dpia.md. Not signed."},
+    {"id": "slos", "title": "Service levels agreed with the customer", "status": "open", "owner": "Head of Customer Operations", "evidence": [], "due": null, "note": "Starting values exist in account/health_rules.json."},
+    {"id": "runbook", "title": "Runbook and on-call", "status": "open", "owner": "Deployment Engineering", "evidence": [], "due": null, "note": "Runbook drafted: docs/runbook.md. No on-call rota."},
+    {"id": "rollback", "title": "Rollback rehearsed", "status": "open", "owner": "Deployment Engineering", "evidence": [], "due": null}
+  ]
+}

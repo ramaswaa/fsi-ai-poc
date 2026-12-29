@@ -1,0 +1,81 @@
+{
+  "_note": "Starting thresholds chosen for this POC, not measured and not agreed with a customer. Agree them with the account owner, then recalibrate after the first month of real use.",
+  "window_days": 7,
+  "lookback_weeks": 8,
+  "min_answers": 20,
+  "min_ratings": 10,
+  "min_users": 3,
+  "level_weeks": 4,
+  "level_min_ratings": 25,
+  "_level": "low_feedback and high_no_source judge the level, not the change, over the last level_weeks weeks together, so a country that is poor from the start is flagged. After a fix they can stay on until the poor weeks drop out.",
+  "min_z": 1.96,
+  "_min_z": "Quality rules also need the change to be larger than chance (one-sided test). Lower catches more problems and raises more false alarms: a trade-off to agree with the customer. Measured in account/scenario-de/numbers.md.",
+  "rules": {
+    "usage_drop": {
+      "area": "adoption", "weight": 25, "threshold": 0.30,
+      "means": "answers fell by at least this share against the previous week",
+      "owner": "Head of Claims with the architect",
+      "action": "Compare with claim volumes first. If use fell and claims did not, talk to 3 handlers in the affected country before changing anything."
+    },
+    "low_retention": {
+      "area": "adoption", "weight": 10, "threshold": 0.60,
+      "means": "less than this share of last week's users came back this week",
+      "owner": "Head of Claims with the architect",
+      "action": "Find the task handlers went back to doing by hand; run a short session on that task."
+    },
+    "feedback_drop": {
+      "area": "quality", "weight": 20, "threshold": 0.15,
+      "means": "thumbs-up rate fell by at least this many points against earlier normal weeks",
+      "owner": "Architect",
+      "action": "Run the index check (python -m larkspur.index --check). For thumbs-down answers, read the question and cited clauses in the audit log: do they cite old wording? (Answer text is not logged; ask the question again to see it.) Then add failing questions as dev eval cases."
+    },
+    "no_source_rise": {
+      "area": "quality", "weight": 20, "threshold": 0.10,
+      "means": "share of no_source answers rose by at least this many points against earlier normal weeks",
+      "owner": "Architect, then Deployment Engineering",
+      "action": "Run the index check (python -m larkspur.index --check), then confirm that access rules did not change. If indexing is at fault, hand off with a repro question."
+    },
+    "low_feedback": {
+      "area": "quality", "weight": 15, "threshold": 0.80,
+      "means": "thumbs-up rate over the last 4 weeks is below this, by more than chance",
+      "owner": "Architect",
+      "action": "Read the thumbs-down questions and cited clauses for this country in the audit log. If one question type fails, check whether its clause is retrieved before changing the prompt."
+    },
+    "high_no_source": {
+      "area": "quality", "weight": 15, "threshold": 0.50,
+      "means": "share of no_source answers over the last 4 weeks is above this, by more than chance",
+      "owner": "Architect with the Head of Claims",
+      "action": "Sort the unanswered questions into missing document, failed search and out of scope. Only the first two are defects."
+    },
+    "error_rate": {
+      "area": "reliability", "weight": 15, "threshold": 0.02,
+      "means": "model errors as a share of attempts are above this",
+      "owner": "Deployment Engineering",
+      "action": "Check provider status and rate limits; follow the runbook."
+    },
+    "slow_answers": {
+      "area": "reliability", "weight": 10, "threshold": 8000,
+      "means": "95th percentile latency of model answers is above this many milliseconds",
+      "owner": "Deployment Engineering",
+      "action": "Split retrieval time from model time in the traces before changing models."
+    },
+    "cost_rise": {
+      "area": "cost", "weight": 10, "threshold": 0.50,
+      "means": "cost per answer rose by at least this share against the previous week",
+      "owner": "Architect",
+      "action": "Compare tokens per answer and the model name week on week; look for longer context or a model change."
+    },
+    "spend_cap_hit": {
+      "area": "cost", "weight": 10, "threshold": 0,
+      "means": "more than this many requests were refused by the spend breaker",
+      "owner": "Architect",
+      "action": "Find out whether it was real demand or a loop before raising any cap."
+    },
+    "blocker_overdue": {
+      "area": "readiness", "weight": 15, "threshold": 0,
+      "means": "more than this many readiness items are past their due date",
+      "owner": "Architect",
+      "action": "Escalate to the item's owner with one decision to make and a date."
+    }
+  }
+}

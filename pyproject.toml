@@ -1,0 +1,33 @@
+[project]
+name = "larkspur"
+version = "0.1.0"
+description = "Claims handler assistant for a fictional EU insurer: permission-aware retrieval, escalation states, audit"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "pydantic>=2.9",
+  "pyjwt[crypto]>=2.9",
+  "psycopg[binary]>=3.2",
+  "pgvector>=0.3",
+  "opentelemetry-api>=1.46.2",
+  "opentelemetry-sdk>=1.46.2",
+  "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+  "opentelemetry-instrumentation-fastapi>=0.67b2",
+  "psycopg-pool>=3.2",
+  "openai>=3.74",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/larkspur"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

@@ -1,0 +1,385 @@
+{
+  "realm": "larkspur",
+  "enabled": true,
+  "displayName": "Larkspur Assurance (fictional)",
+  "accessTokenLifespan": 900,
+  "sslRequired": "external",
+  "roles": {
+    "realm": [
+      {
+        "name": "handler"
+      },
+      {
+        "name": "senior_handler"
+      },
+      {
+        "name": "compliance"
+      },
+      {
+        "name": "admin"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "larkspur-assistant",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:8010/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "larkspur-assistant",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "countries",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "countries",
+            "claim.name": "countries",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "teams",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "teams",
+            "claim.name": "teams",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "authority_eur",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "authority_eur",
+            "claim.name": "authority_eur",
+            "jsonType.label": "int",
+            "multivalued": "false",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "clearance",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "clearance",
+            "claim.name": "clearance",
+            "jsonType.label": "String",
+            "multivalued": "false",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"unmanagedAttributePolicy\": \"ADMIN_EDIT\", \"attributes\": [{\"name\": \"username\", \"displayName\": \"username\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"email\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"firstName\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"lastName\", \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\"]}, \"multivalued\": false}], \"groups\": []}"
+          ]
+        }
+      }
+    ]
+  },
+  "users": [
+    {
+      "id": "u-ie-home",
+      "username": "u-ie-home",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "u-ie-home@larkspur.invalid",
+      "firstName": "IE home handler",
+      "lastName": "(synthetic)",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "larkspur-dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "handler"
+      ],
+      "attributes": {
+        "authority_eur": [
+          "5000"
+        ],
+        "clearance": [
+          "internal"
+        ],
+        "countries": [
+          "IE"
+        ],
+        "teams": [
+          "claims_home"
+        ]
+      }
+    },
+    {
+      "id": "u-de-home",
+      "username": "u-de-home",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "u-de-home@larkspur.invalid",
+      "firstName": "DE home handler",
+      "lastName": "(synthetic)",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "larkspur-dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "handler"
+      ],
+      "attributes": {
+        "authority_eur": [
+          "5000"
+        ],
+        "clearance": [
+          "internal"
+        ],
+        "countries": [
+          "DE"
+        ],
+        "teams": [
+          "claims_home"
+        ]
+      }
+    },
+    {
+      "id": "u-de-senior",
+      "username": "u-de-senior",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "u-de-senior@larkspur.invalid",
+      "firstName": "DE senior handler",
+      "lastName": "(synthetic)",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "larkspur-dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "senior_handler"
+      ],
+      "attributes": {
+        "authority_eur": [
+          "50000"
+        ],
+        "clearance": [
+          "confidential"
+        ],
+        "countries": [
+          "DE"
+        ],
+        "teams": [
+          "claims_home",
+          "claims_motor"
+        ]
+      }
+    },
+    {
+      "id": "u-fr-motor",
+      "username": "u-fr-motor",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "u-fr-motor@larkspur.invalid",
+      "firstName": "FR motor handler",
+      "lastName": "(synthetic)",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "larkspur-dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "handler"
+      ],
+      "attributes": {
+        "authority_eur": [
+          "5000"
+        ],
+        "clearance": [
+          "internal"
+        ],
+        "countries": [
+          "FR"
+        ],
+        "teams": [
+          "claims_motor"
+        ]
+      }
+    },
+    {
+      "id": "u-nl-home",
+      "username": "u-nl-home",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "u-nl-home@larkspur.invalid",
+      "firstName": "NL home handler",
+      "lastName": "(synthetic)",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "larkspur-dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "handler"
+      ],
+      "attributes": {
+        "authority_eur": [
+          "5000"
+        ],
+        "clearance": [
+          "internal"
+        ],
+        "countries": [
+          "NL"
+        ],
+        "teams": [
+          "claims_home"
+        ]
+      }
+    },
+    {
+      "id": "u-compliance",
+      "username": "u-compliance",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "u-compliance@larkspur.invalid",
+      "firstName": "Group compliance",
+      "lastName": "(synthetic)",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "larkspur-dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "compliance"
+      ],
+      "attributes": {
+        "authority_eur": [
+          "0"
+        ],
+        "clearance": [
+          "confidential"
+        ],
+        "countries": [
+          "IE",
+          "DE",
+          "FR",
+          "NL"
+        ],
+        "teams": [
+          "compliance"
+        ]
+      }
+    },
+    {
+      "id": "u-siu",
+      "username": "u-siu",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "u-siu@larkspur.invalid",
+      "firstName": "SIU investigator",
+      "lastName": "(synthetic)",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "larkspur-dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "handler"
+      ],
+      "attributes": {
+        "authority_eur": [
+          "0"
+        ],
+        "clearance": [
+          "restricted"
+        ],
+        "countries": [
+          "IE"
+        ],
+        "teams": [
+          "siu"
+        ]
+      }
+    },
+    {
+      "id": "u-admin",
+      "username": "u-admin",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "u-admin@larkspur.invalid",
+      "firstName": "Platform admin",
+      "lastName": "(synthetic)",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "larkspur-dev",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin"
+      ],
+      "attributes": {
+        "authority_eur": [
+          "0"
+        ],
+        "clearance": [
+          "public"
+        ]
+      }
+    }
+  ]
+}

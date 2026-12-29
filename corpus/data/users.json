@@ -1,0 +1,122 @@
+[
+  {
+    "sub": "u-ie-home",
+    "name": "IE home handler",
+    "roles": [
+      "handler"
+    ],
+    "countries": [
+      "IE"
+    ],
+    "teams": [
+      "claims_home"
+    ],
+    "authority_eur": 5000,
+    "clearance": "internal"
+  },
+  {
+    "sub": "u-de-home",
+    "name": "DE home handler",
+    "roles": [
+      "handler"
+    ],
+    "countries": [
+      "DE"
+    ],
+    "teams": [
+      "claims_home"
+    ],
+    "authority_eur": 5000,
+    "clearance": "internal"
+  },
+  {
+    "sub": "u-de-senior",
+    "name": "DE senior handler",
+    "roles": [
+      "senior_handler"
+    ],
+    "countries": [
+      "DE"
+    ],
+    "teams": [
+      "claims_home",
+      "claims_motor"
+    ],
+    "authority_eur": 50000,
+    "clearance": "confidential"
+  },
+  {
+    "sub": "u-fr-motor",
+    "name": "FR motor handler",
+    "roles": [
+      "handler"
+    ],
+    "countries": [
+      "FR"
+    ],
+    "teams": [
+      "claims_motor"
+    ],
+    "authority_eur": 5000,
+    "clearance": "internal"
+  },
+  {
+    "sub": "u-nl-home",
+    "name": "NL home handler",
+    "roles": [
+      "handler"
+    ],
+    "countries": [
+      "NL"
+    ],
+    "teams": [
+      "claims_home"
+    ],
+    "authority_eur": 5000,
+    "clearance": "internal"
+  },
+  {
+    "sub": "u-compliance",
+    "name": "Group compliance",
+    "roles": [
+      "compliance"
+    ],
+    "countries": [
+      "IE",
+      "DE",
+      "FR",
+      "NL"
+    ],
+    "teams": [
+      "compliance"
+    ],
+    "authority_eur": 0,
+    "clearance": "confidential"
+  },
+  {
+    "sub": "u-siu",
+    "name": "SIU investigator",
+    "roles": [
+      "handler"
+    ],
+    "countries": [
+      "IE"
+    ],
+    "teams": [
+      "siu"
+    ],
+    "authority_eur": 0,
+    "clearance": "restricted"
+  },
+  {
+    "sub": "u-admin",
+    "name": "Platform admin",
+    "roles": [
+      "admin"
+    ],
+    "countries": [],
+    "teams": [],
+    "authority_eur": 0,
+    "clearance": "public"
+  }
+]

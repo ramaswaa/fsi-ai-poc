@@ -1,0 +1,31 @@
+# Release tags and manual runs: the paid eval on the real model, with a hard EUR cap. Re-records replies
+# so the PR gate can replay them. Needs the OPENAI_API_KEY secret (a key scoped to an eval-only project).
+name: release-eval
+on:
+  workflow_dispatch:
+    inputs:
+      repeats: {description: "Repeats per case", default: "3"}
+      cap_eur: {description: "Hard spend cap (EUR)", default: "1"}
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    environment: paid-evals          # requires a reviewer to approve each run
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Paid eval
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          MODEL=$(python3 -c 'import json;print(json.load(open("evals/gate.json"))["model"])')
+          uv run python evals/run.py --model "$MODEL" --tier flex --split all \
+            --repeats "${{ inputs.repeats || '3' }}" --cap-eur "${{ inputs.cap_eur || '1' }}" --yes --out runs/eval/release
+          uv run python evals/gate.py runs/eval/release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: eval-release, path: "runs/eval/release/\nevals/recorded/"}

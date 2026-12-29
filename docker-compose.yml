@@ -1,0 +1,82 @@
+# Local stack. LOCAL DEV ONLY: fixed dev passwords, ports bound to 127.0.0.1.
+#   docker compose up -d --build     then   scripts/smoke.sh
+# Jaeger UI http://localhost:16686   Keycloak http://localhost:8081 (admin / admin-dev)   App http://localhost:8010
+name: larkspur
+
+x-app-env: &app-env
+  LARKSPUR_ENV: local
+  LARKSPUR_AS_OF: "2026-12-21"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: larkspur_owner
+      POSTGRES_PASSWORD: owner-dev
+      POSTGRES_DB: larkspur
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U larkspur_owner -d larkspur"]
+      interval: 3s
+      retries: 20
+
+  indexer:
+    build: .
+    command: ["/app/.venv/bin/python", "-m", "larkspur.index", "--replace"]
+    environment:
+      <<: *app-env
+      LARKSPUR_PG_OWNER_DSN: postgresql://larkspur_owner:owner-dev@postgres:5432/larkspur
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-dev
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports: ["127.0.0.1:8081:8080"]
+    volumes: ["./infra/keycloak/larkspur-realm.json:/opt/keycloak/data/import/larkspur-realm.json:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      retries: 40
+
+  jaeger:
+    image: jaegertracing/jaeger:2.11.0
+    ports: ["127.0.0.1:16686:16686"]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.139.0
+    command: ["--config=/etc/otel/collector.yaml"]
+    volumes: ["./infra/otel/collector.yaml:/etc/otel/collector.yaml:ro"]
+    depends_on: [jaeger]
+
+  app:
+    build: .
+    environment:
+      <<: *app-env
+      LARKSPUR_IDP: keycloak
+      LARKSPUR_ISSUER: http://localhost:8081/realms/larkspur
+      LARKSPUR_AUDIENCE: larkspur-assistant
+      LARKSPUR_JWKS: http://keycloak:8080/realms/larkspur/protocol/openid-connect/certs
+      LARKSPUR_STORE: pgvector
+      LARKSPUR_PG_DSN: postgresql://larkspur_app:larkspur-app-dev@postgres:5432/larkspur
+      LARKSPUR_MODEL: mock
+      LARKSPUR_AUDIT_PATH: /app/var/audit.jsonl
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    ports: ["127.0.0.1:8010:8000"]
+    volumes: [audit:/app/var]
+    depends_on:
+      indexer: {condition: service_completed_successfully}
+      keycloak: {condition: service_healthy}
+      otel-collector: {condition: service_started}
+
+volumes:
+  pgdata: {}
+  audit: {}

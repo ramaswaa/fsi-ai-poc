@@ -1,0 +1,35 @@
+# Every PR: free and deterministic. Unit tests, Postgres RLS parity, and the eval gate replayed offline
+# from recorded replies and cached embeddings. No API key is available to this workflow.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env: {POSTGRES_USER: larkspur_owner, POSTGRES_PASSWORD: owner-dev, POSTGRES_DB: larkspur}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U larkspur_owner -d larkspur" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Unit, leak, contract and RLS tests
+        env:
+          LARKSPUR_TEST_PG_OWNER_DSN: postgresql://larkspur_owner:owner-dev@localhost:5432/larkspur
+        run: uv run pytest -q
+      - name: Eval gate (offline replay)
+        run: |
+          MODEL=$(python3 -c 'import json;print(json.load(open("evals/gate.json"))["model"])')
+          uv run python evals/run.py --model "$MODEL" --replay --split all --out runs/eval/ci
+          uv run python evals/gate.py runs/eval/ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: eval-ci, path: runs/eval/ci/}
