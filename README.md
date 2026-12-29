@@ -40,6 +40,7 @@ All passwords above are **local dev only**; the AWS deployment uses Cognito and 
 | `src/larkspur/audit.py` | Hash-chained append-only audit log |
 | `src/larkspur/letters.py` | Letters from approved templates only, returned as a diff |
 | `src/larkspur/tracing.py` | OpenTelemetry; spans never carry question or document text |
+| `src/larkspur/claude_client.py` | Claude adapter, for comparison evals only ([results](docs/model-choice.md)) |
 | `src/larkspur/health.py` | Weekly account health from the audit log: adoption, quality, cost, readiness |
 | `src/larkspur/freshness.py` | Finds documents in force, or soon in force, that are missing from the index |
 | `docs/` | Architecture, threat model, data protection, AI Act note, runbook, model change policy, model choice |

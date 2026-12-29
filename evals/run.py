@@ -4,6 +4,8 @@ Paid (needs --yes; hard EUR cap; replies and embeddings are recorded for free re
     uv run --env-file .env python evals/run.py --model gpt-6-luna --tier flex --repeats 3 --split dev --yes
 Free, offline (CI): replay recorded replies and cached embeddings; fails if anything is not recorded:
     uv run python evals/run.py --model gpt-6-luna --replay --split all
+Claude, for comparison (paid; needs `uv sync --group compare`; questions must already be in the embedding cache):
+    uv run --group compare python evals/run.py --model claude-sonnet-5-6 --split test --yes
 Mock (free, wiring only):
     uv run python evals/run.py --model mock --split all
 
@@ -28,7 +30,7 @@ from larkspur.corpus import DATA, load_chunks, load_users  # noqa: E402
 from larkspur.embed import CachedEmbedder, HashEmbedder  # noqa: E402
 from larkspur.evaluation import load_cases, scorecard_md, summarize, grade  # noqa: E402
 from larkspur.model import MockModel, ModelError, RecordingModel, ReplayModel  # noqa: E402
-from larkspur.pricing import CHECKED, cost_eur  # noqa: E402
+from larkspur.pricing import CHECKED, CHECKED_CLAUDE, cost_eur  # noqa: E402
 from larkspur.store import MemoryStore  # noqa: E402
 
 AS_OF = date(2026, 12, 21)
@@ -71,6 +73,9 @@ def main() -> None:
     # Documents issued but not yet in force are loaded too; the date filter hides them unless a case sets as_of.
     chunks = load_chunks() + load_chunks(DATA / "docs_later.jsonl")
     chunks_by_id = {c.chunk_id: c for c in chunks}
+    claude = a.model.startswith("claude-")
+    if claude and a.tier:
+        sys.exit("--tier is an OpenAI option; Claude runs use standard prices")
     paid = a.model != "mock" and not a.replay
 
     if a.model == "mock":
@@ -84,14 +89,19 @@ def main() -> None:
         if not a.yes:
             sys.exit(f"paid run: add --yes (cap {a.cap_eur:.2f} EUR)")
         from larkspur.openai_client import OpenAIEmbedder, OpenAIModel
-        worst = cost_eur(a.model, 3000, 0, 600, batch=a.tier == "flex") * len(cases) * a.repeats
+        worst = cost_eur(a.model, 3000, 0, 2048 if claude else 600, batch=a.tier == "flex") * len(cases) * a.repeats
         print(f"worst case {worst:.3f} EUR ({len(cases)} cases x {a.repeats} repeats, {a.model}, "
               f"tier {a.tier or 'standard'}); cap {a.cap_eur:.2f}")
         if worst > a.cap_eur and not a.breaker_stop_ok:
             sys.exit("worst case exceeds the cap (use --breaker-stop-ok to let the breaker stop the run)")
-        embedder = CachedEmbedder(OpenAIEmbedder(), EMBED_CACHE)
-        model = RecordingModel(OpenAIModel(model=a.model, effort=a.effort, service_tier=a.tier),
-                               REC / f"{a.model}.jsonl")
+        if claude:      # same cached vectors as the OpenAI runs, so retrieval is identical and needs no OpenAI key
+            from larkspur.claude_client import ClaudeModel
+            embedder = CachedEmbedder(None, EMBED_CACHE, name=EMBED_NAME, dim=512, offline=True)
+            live = ClaudeModel(model=a.model, effort=a.effort)
+        else:
+            embedder = CachedEmbedder(OpenAIEmbedder(), EMBED_CACHE)
+            live = OpenAIModel(model=a.model, effort=a.effort, service_tier=a.tier)
+        model = RecordingModel(live, REC / f"{a.model}.jsonl")
         min_score = a.min_score
 
     store = MemoryStore(embedder, chunks)
@@ -141,7 +151,7 @@ def main() -> None:
     s["replay"] = a.replay
     (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n")
     notes = [f"Model {a.model}, tier {a.tier or 'standard'}, effort {a.effort}, split {a.split}, "
-             f"{a.repeats} repeat(s){', replayed offline' if a.replay else ''}. Prices checked {CHECKED}. "
+             f"{a.repeats} repeat(s){', replayed offline' if a.replay else ''}. Prices checked {CHECKED_CLAUDE if claude else CHECKED}. "
              f"Prompt {asst.prompt_version}. Embedder {embedder.name}, k={asst.settings.k}, min score {min_score}.",
              f"Retrieval recall@{asst.settings.k} (a must-cite clause in the top {asst.settings.k}): "
              f"{s['retrieval_recall_at_k'][0]}/{s['retrieval_recall_at_k'][1]}.",
